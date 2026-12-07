@@ -52,7 +52,7 @@ function GoalRow({
   renderStrategies: (row: GoalSelection) => ReactNode;
 }) {
   const [detail, setDetail] = useState<GoalDetail | null>(null);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(() => selected.some(row => row.goalId === goal.id && row.specificGoalId !== null));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -117,16 +117,23 @@ function GoalRow({
             <b>{goal.code}</b> · {goal.name}
           </Checkbox>
         ) : (
-          <b>
-            Mục tiêu cụ thể của {goal.code} · {goal.name}
-          </b>
+          <Button
+            className="ip-parent-goal"
+            type="text"
+            icon={<ChevronDown size={16} style={{ transform: open ? "rotate(180deg)" : undefined }} />}
+            onClick={() => setOpen(!open)}
+            aria-label={`Chọn mục tiêu cụ thể · ${goal.code}`}
+            aria-expanded={open}
+          >
+            <span><b>{goal.code}</b> · {goal.name}</span>
+          </Button>
         )}
           </div>
           {goal.canSelectGeneralGoal && renderStrategies(choice(null))}
         </div>
         {goal.canSelectGeneralGoal && <LearningNote history={past(null)} />}
         {goal.canSelectGeneralGoal && goal.description && <p>{goal.description}</p>}
-        {supportsSpecificGoals && goal.hasSpecificGoals && (
+        {goal.canSelectGeneralGoal && supportsSpecificGoals && goal.hasSpecificGoals && (
           <Button
             type="text"
             icon={<ChevronDown size={16} />}

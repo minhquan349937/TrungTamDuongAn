@@ -25,7 +25,7 @@ class GoalSelectionPolicyTests {
     }
 
     @Test
-    void vbLoadsChildrenOnceAndAllowsMainAndChildTargets() {
+    void vbLoadsChildrenOnceAndOnlyAllowsChildTargets() {
         when(repository.goalHeader("GL000001")).thenReturn(Optional.of(new GoalHeader("GL000001","VB.1.1","Parent",null,"VB",location)));
         when(repository.specificGoals("GL000001")).thenReturn(List.of(
                 new SpecificGoal("SG000001","VB.1.1A","Child A",12,24,true,1),
@@ -38,7 +38,11 @@ class GoalSelectionPolicyTests {
         assertEquals(2,selected.size());
         verify(repository,times(1)).children(List.of("GL000001"));
         verify(repository,times(1)).headers(List.of("GL000001"));
-        assertNull(resolver.resolve("GL000001",null).specificGoalId());
+        assertFalse(service.goal("GL000001").canSelectGeneralGoal());
+        assertThrows(org.springframework.web.server.ResponseStatusException.class,
+            () -> resolver.resolve("GL000001",null));
+        assertThrows(org.springframework.web.server.ResponseStatusException.class,
+            () -> resolver.resolveAll(List.of(new Target("GL000001",null))));
     }
 
     @Test

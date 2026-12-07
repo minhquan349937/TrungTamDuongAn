@@ -1,6 +1,45 @@
 import { test, expect } from "@playwright/test";
 import { mockIntervention } from "./intervention-fixture";
 
+test("VB parent expands without counting and saves only selected children", async ({ page }) => {
+  const { state, studentId } = await mockIntervention(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/#/individual/plan/${studentId}/new/program`);
+  await page.getByRole("radio", { name: "Ngôn ngữ và kỹ năng xã hội", exact: true }).check();
+  await page.getByRole("button", { name: "Tiếp tục: Lĩnh vực can thiệp" }).click();
+  await page.getByRole("combobox", { name: "Độ tuổi Giao tiếp" }).selectOption("LD0004");
+  const parent = page.getByRole("button", { name: "Chọn mục tiêu cụ thể · VB.1", exact: true });
+  await parent.click();
+  await expect(parent).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByText("0 mục tiêu đã chọn", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Kiểm tra và hoàn tất" })).toBeDisabled();
+  const a = page.getByRole("checkbox", { name: /VB\.1A/ });
+  const b = page.getByRole("checkbox", { name: /VB\.1B/ });
+  await a.check();
+  await expect(page.getByText("1 mục tiêu đã chọn", { exact: true })).toBeVisible();
+  await b.check();
+  await expect(page.getByText("2 mục tiêu đã chọn", { exact: true })).toBeVisible();
+  await parent.click();
+  await expect(parent).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByText("2 mục tiêu đã chọn", { exact: true })).toBeVisible();
+  await parent.click();
+  await a.uncheck();
+  await expect(page.getByText("1 mục tiêu đã chọn", { exact: true })).toBeVisible();
+  await a.check();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByRole("button", { name: "Kiểm tra và hoàn tất" }).click();
+  await expect(page.locator(".ip-outline-target")).toHaveCount(2);
+  await page.getByRole("button", { name: "Quay lại lựa chọn" }).click();
+  await expect(a).toBeChecked();
+  await expect(b).toBeChecked();
+  await page.getByRole("button", { name: "Kiểm tra và hoàn tất" }).click();
+  await page.getByRole("button", { name: "Hoàn thành", exact: true }).click();
+  await expect(page).toHaveURL(/\?tab=current$/);
+  expect(state.plans[0].goals.map(row => row.specificGoalId).sort()).toEqual(["SG000001", "SG000002"]);
+  await page.reload();
+  await expect(page.locator(".ip-outline-target")).toHaveCount(2);
+});
+
 test("five pages select multiple goals across fields and ages, then save one plan", async ({
   page,
 }) => {

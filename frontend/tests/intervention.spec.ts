@@ -42,7 +42,7 @@ test("VB loads children on demand and a lost finish response retries the same pl
     .getByRole("combobox", { name: "Độ tuổi Giao tiếp" })
     .selectOption("LD0004");
   expect(state.childRequests).toBe(0);
-  await expect(page.getByRole("checkbox", { name: /VB\.1 / })).toHaveCount(1);
+  await expect(page.getByRole("checkbox", { name: /VB\.1 / })).toHaveCount(0);
   await page
     .getByRole("button", { name: "Chọn mục tiêu cụ thể · VB.1", exact: true })
     .click();

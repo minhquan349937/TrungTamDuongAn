@@ -672,6 +672,8 @@
 .ip-goal-line { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .ip-goal-title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .ip-goal-title .ant-checkbox-wrapper { align-items: flex-start; }
+.ip-goal-title .ip-parent-goal { height: auto; max-width: 100%; padding: 0; white-space: normal; text-align: left; align-items: flex-start; }
+.ip-parent-goal > .ant-btn-icon { flex-shrink: 0; }
 .ip-goal-pickers { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: 52%; }
 .ip-goal-pickers .ant-btn { white-space: nowrap; }
 .ip-strategies { flex-shrink: 0; }

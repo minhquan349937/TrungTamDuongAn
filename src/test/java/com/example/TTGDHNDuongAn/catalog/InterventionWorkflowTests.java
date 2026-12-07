@@ -80,7 +80,7 @@ class InterventionWorkflowTests {
         assertEquals(2,summary.domainCount()); assertEquals(3,summary.goalCount()); assertEquals(12,summary.ageMinMonths()); assertEquals(36,summary.ageMaxMonths());
         var fields=service.domains("PR0901"); assertEquals(2,fields.size()); assertEquals(2,fields.getFirst().ages().size());
         var denver=service.targets("LD0901"); assertFalse(denver.supportsSpecificGoals()); assertTrue(denver.goals().getFirst().canSelectGeneralGoal());
-        var vb=service.targets("LD0904"); assertTrue(vb.supportsSpecificGoals()); assertTrue(vb.goals().getFirst().canSelectGeneralGoal()); assertTrue(vb.goals().get(1).canSelectGeneralGoal());
+        var vb=service.targets("LD0904"); assertTrue(vb.supportsSpecificGoals()); assertFalse(vb.goals().getFirst().canSelectGeneralGoal()); assertTrue(vb.goals().get(1).canSelectGeneralGoal());
         mvc.perform(get("/api/intervention/students").param("q","FLOW1").with(user(ADMIN))).andExpect(status().isOk()).andExpect(jsonPath("$[0].studyingGoals").value(0));
     }
     @Test void reviewsWithoutWritingThenSavesThePlanAndAllGoalsAndRetries() throws Exception {
@@ -105,7 +105,7 @@ class InterventionWorkflowTests {
         finally { jdbc.update("UPDATE goals SET description='First description' WHERE id='GL000901'"); }
         assertEquals(0,plans()); assertEquals(0,goals());
         var vb=new Draft(UUID.randomUUID().toString(),"PR0902","VB plan",draft.startDate(),List.of(new Target("GL000904",null)));
-        assertEquals(1,service.preview(STUDENT,vb).total());
+        assertThrows(ResponseStatusException.class,()->service.preview(STUDENT,vb));
         var valid=new Draft(vb.requestId(),vb.programId(),vb.name(),vb.startDate(),List.of(new Target("GL000904","SG000901"),new Target("GL000904","SG000902"),new Target("GL000905",null)));
         assertEquals(3,service.complete(STUDENT,complete(service.preview(STUDENT,valid)),ACTOR).result().goals().size());
     }

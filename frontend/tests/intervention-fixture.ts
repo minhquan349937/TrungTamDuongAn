@@ -105,7 +105,7 @@ export async function mockIntervention(page: Page) {
     description: `Mô tả ${name}`,
     displayOrder: 1,
     hasSpecificGoals,
-    canSelectGeneralGoal: true,
+    canSelectGeneralGoal: !hasSpecificGoals,
   });
   const targets: Record<string, GoalChoice[]> = {
     LD0001: [
@@ -234,7 +234,7 @@ export async function mockIntervention(page: Page) {
         supportsSpecificGoals: domain === "LD0004",
         goals: targets[domain].map(g => ({
           ...g,
-          canSelectGeneralGoal: !achieved.has(`G:${g.id}`),
+          canSelectGeneralGoal: g.canSelectGeneralGoal && !achieved.has(`G:${g.id}`),
           hasSpecificGoals: g.hasSpecificGoals && children.some(c => !achieved.has(`S:${c.id}`)),
         })).filter(g => g.canSelectGeneralGoal || g.hasSpecificGoals),
         history: history.filter(h => targets[domain].some(g => g.id === h.goalId)),
@@ -254,7 +254,7 @@ export async function mockIntervention(page: Page) {
       if (goalId) {
         const selected = options.get(goalId)!;
         data = { ...selected, id: goalId, supportsSpecificGoals: goalId === parent.id,
-          canSelectGeneralGoal: !evaluated.has(`G:${goalId}`),
+          canSelectGeneralGoal: !selected.specificGoalId && goalId !== parent.id && !evaluated.has(`G:${goalId}`),
           specificGoals: goalId === parent.id ? children.filter(c => !evaluated.has(`S:${c.id}`)) : [] };
       } else {
         const domain = new URL(route.request().url()).searchParams.get("levelDomainId")!;
@@ -268,7 +268,7 @@ export async function mockIntervention(page: Page) {
       data = {
         ...parent,
         supportsSpecificGoals: true,
-        canSelectGeneralGoal: true,
+        canSelectGeneralGoal: false,
         location: options.get(parent.id)!.location,
         specificGoals: children,
       };

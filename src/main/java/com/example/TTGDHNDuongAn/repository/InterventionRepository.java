@@ -66,7 +66,7 @@ public class InterventionRepository {
         return jdbc.query("SELECT g.id,g.code,g.name,g.description,g.display_order,"+children+" has_children FROM goals g " +
             "WHERE g.level_domain_id=? AND g.is_active=1 ORDER BY g.display_order,g.id",
             (rs,n)->new GoalChoice(rs.getString("id"),rs.getString("code"),rs.getString("name"),rs.getString("description"),
-                rs.getInt("display_order"),rs.getBoolean("has_children"),true),domainId);
+                rs.getInt("display_order"),rs.getBoolean("has_children"),!(isVb && rs.getBoolean("has_children"))),domainId);
     }
     public boolean lockStudent(String studentId) {
         return !jdbc.queryForList("SELECT id FROM student WHERE id=? FOR UPDATE",String.class,studentId).isEmpty();
